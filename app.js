@@ -1,5 +1,5 @@
 'use strict';
-const navItems = {overview:'学习总览', product:'产品方案', engineering:'技术方案', architecture:'架构设计', lab:'案例实验室'};
+const navItems = {overview:'学习总览', design:'Agent 设计室', product:'产品方案', engineering:'技术方案', architecture:'架构设计', lab:'案例实验室'};
 const iconPaths={
  book:'<path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1zM12 6v14"/>',
  board:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8h18M9 8v12M15 8v12M5.5 11h1M11.5 12h1M17.5 10.5h1"/>',
@@ -36,20 +36,21 @@ function stopPlay(){clearTimeout(timer);playing=false;}
 function home(){
  main.innerHTML='<div class="wrap"><section class="hero"><div class="hero-copy">'+eyebrow('SOURCE FIELDGUIDE <b>/</b> 源码导读')+
  '<h1>读懂 Multica 的<br><em>协作架构</em><span class="title-dot">.</span></h1>'+
- '<p>跟随一张任务卡，看人和智能体如何分工，再沿源码走进背后的调度服务与执行机器。</p>'+
- '<div class="actions">'+anchor('product','开始学习 '+actionArrow,'btn primary')+anchor('lab',icon('play',16)+' 运行案例','btn light')+'</div></div>'+
+ '<p>从一张交付卡出发，亲手推演 Agent 怎样续接记忆、小队怎样派活，以及一次审查如何通过或退回。</p>'+
+ '<div class="actions">'+anchor('design/memory','进入 Agent 设计室 '+actionArrow,'btn primary')+anchor('product',icon('book',16)+' 基础导读','btn light')+'</div></div>'+
  '<figure class="topology"><div class="map-head"><span><i class="live"></i> 系统拓扑</span><small>SYSTEM MAP</small></div><canvas id="map" role="img" aria-label="协作拓扑。工作台通过 Go 服务指派任务，执行机器领取运行并回传结果。"></canvas><figcaption><div class="map-legend"><span><i></i>任务分派</span><span><i></i>结果回传</span></div><button id="anim" class="motion"></button></figcaption></figure></section>'+
- '<section class="paths"><div class="section-heading"><div>'+eyebrow('LEARNING PATH')+'<h2>三层学习路径</h2></div><span class="aside-tip">从产品意图走到实现细节</span></div><div class="card-grid">'+chapterIds.map((k,i)=>{const c=chapters[k];return anchor(k,'<div class="card-meta"><span class="icon-tile">'+icon(c.icon,25)+'</span><span>'+String(i+1).padStart(2,'0')+' / '+c.en+'</span></div><h3>'+c.name+'</h3><p>'+c.blurb+'</p><span class="card-action">进入章节 '+actionArrow+'</span>','path-card '+c.tone);}).join('')+'</div></section>'+
+ designCards()+'<section class="paths"><div class="section-heading"><div>'+eyebrow('LEARNING PATH')+'<h2>三层学习路径</h2></div><span class="aside-tip">从产品意图走到实现细节</span></div><div class="card-grid">'+chapterIds.map((k,i)=>{const c=chapters[k];return anchor(k,'<div class="card-meta"><span class="icon-tile">'+icon(c.icon,25)+'</span><span>'+String(i+1).padStart(2,'0')+' / '+c.en+'</span></div><h3>'+c.name+'</h3><p>'+c.blurb+'</p><span class="card-action">进入章节 '+actionArrow+'</span>','path-card '+c.tone);}).join('')+'</div></section>'+
  '<section class="lab-preview"><div class="section-heading"><div>'+eyebrow('CASE LAB')+'<h2>案例实验室</h2></div>'+anchor('lab','打开实验室 '+actionArrow,'text-link')+'</div><div class="preview-grid">'+casebook.map((c,i)=>anchor('lab/'+(i+1),'<span class="preview-icon">'+icon(c.icon,22)+'</span><span><small>'+c.id+'</small><strong>'+c.name+'</strong></span><span class="preview-arrow">'+actionArrow+'</span>','preview-card')).join('')+'</div></section></div>';
  stopDiagram=topology(document.querySelector('#map'),document.querySelector('#anim'));
 }
 function chapter(route,idx){
  const c=chapters[route],s=c.sections[idx];const next=chapterIds[chapterIds.indexOf(route)+1]||'lab';
+ const topic={product:['memory','team','workflow'],engineering:['agent','agent','memory'],architecture:['agent','workflow','agent','team']}[route][idx];
  main.innerHTML='<div class="wrap inner '+c.tone+'">'+crumbs(c.name)+'<header class="page-title">'+eyebrow(c.en+' <b>/</b> '+c.name)+'<h1>'+c.question+'</h1><p>'+c.lead+'</p></header>'+
  '<div class="reader"><aside class="index"><div class="index-name">'+icon(c.icon,18)+' 本章目录</div>'+c.sections.map((item,i)=>'<a '+(i===idx?'aria-current="step" ':'')+'href="#'+route+'/'+(i+1)+'"><small>0'+(i+1)+'</small>'+item.tab+'</a>').join('')+'<div class="index-end">'+anchor(next,navItems[next]+actionArrow)+'</div></aside>'+
  '<article class="lesson" id="lesson"><div class="section-number">'+String(idx+1).padStart(2,'0')+' / '+String(c.sections.length).padStart(2,'0')+' · '+s.tab+'</div><h2>'+s.heading+'</h2><p class="lesson-intro">'+s.text+'</p>'+
  '<div class="flow-panel"><div class="flow-label">'+icon('branch',15)+' 关系图解</div><div class="flow">'+s.nodes.map((n,i)=>(i?'<span class="flow-arrow">→</span>':'')+'<span class="flow-node">'+n+'</span>').join('')+'</div>'+(s.branch?'<div class="flow"><span class="flow-node">'+s.branch+'</span></div>':'')+'</div>'+
- '<div class="lesson-notes"><section><h3>'+icon('book',17)+' 放进案例里</h3><p>'+s.example+'</p></section><section><h3>'+icon('bulb',17)+' '+s.prompt+'</h3><p>'+s.decision+'</p></section></div>'+sourceLinks(s.refs)+'<div class="lesson-footer">'+anchor('lab/'+(route==='engineering'&&idx===2?2:1),icon('flask',16)+' 去案例中观察','text-link')+anchor(idx+1<c.sections.length?route+'/'+(idx+2):next,(idx+1<c.sections.length?'下一节 · '+c.sections[idx+1].tab:navItems[next])+' '+actionArrow,'btn primary small')+'</div></article></div></div>';
+ '<div class="lesson-notes"><section><h3>'+icon('book',17)+' 放进案例里</h3><p>'+s.example+'</p></section><section><h3>'+icon('bulb',17)+' '+s.prompt+'</h3><p>'+s.decision+'</p></section></div>'+sourceLinks(s.refs)+'<div class="lesson-footer">'+topicLink(topic,'深入设计 · '+designTopics[topic].name,'text-link')+anchor('lab/'+(route==='engineering'&&idx===2?2:1),icon('flask',16)+' 运行案例','text-link')+anchor(idx+1<c.sections.length?route+'/'+(idx+2):next,(idx+1<c.sections.length?'下一节 · '+c.sections[idx+1].tab:navItems[next])+' '+actionArrow,'btn primary small')+'</div></article></div></div>';
 }
 function lab(idx){
  const c=casebook[idx];step=0;answer=null;stopPlay();
@@ -91,8 +92,8 @@ function render(){
  nav.querySelectorAll('a').forEach(a=>{if(a.hash==='#'+route)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
  document.title=navItems[route]+' · Multica 架构手册';
  const indexFor=n=>Math.min(n-1,Math.max(0,(Number.parseInt(sub,10)||1)-1));
- if(route==='overview')home();else if(route==='lab')lab(indexFor(casebook.length));else chapter(route,indexFor(chapters[route].sections.length));
- if(prev!==route || !prev){window.scrollTo(0,0);if(prev)main.focus({preventScroll:true});}
+ if(route==='overview')home();else if(route==='design')designPage(sub);else if(route==='lab')lab(indexFor(casebook.length));else chapter(route,indexFor(chapters[route].sections.length));
+ if(prev!==route || !prev || route==='design'){window.scrollTo(0,0);if(prev)main.focus({preventScroll:true});}
  else if(route!=='overview' && window.innerWidth<760){document.querySelector(route==='lab'?'.case-tabs':'.index').scrollIntoView({block:'start'});}
 }
 window.addEventListener('hashchange',render);
