@@ -86,9 +86,12 @@ function topology(canvas, motionButton) {
       dist-=segments[i];
     }
   }
-  function label(x,y,txt,id,col){
-    ctx.textAlign='center';ctx.font='600 13px "Microsoft YaHei", sans-serif';ctx.fillStyle='#e4ece3';ctx.fillText(txt,x,y);
-    ctx.font='10px Consolas, monospace';ctx.fillStyle=col;ctx.fillText(id,x,y+16);
+  function label(x,y,txt,id,col,scale){
+    const nameSize=Math.max(13,11/scale),codeSize=Math.max(10,8/scale);
+    ctx.textAlign='center';ctx.font='600 '+nameSize+'px "Microsoft YaHei", sans-serif';
+    ctx.strokeStyle='#1b302a';ctx.lineWidth=3/scale;ctx.strokeText(txt,x,y);
+    ctx.fillStyle='#e4ece3';ctx.fillText(txt,x,y);
+    ctx.font=codeSize+'px Consolas, monospace';ctx.fillStyle=col;ctx.fillText(id,x,y+codeSize+5);
   }
   function draw(){
     const w=canvas.clientWidth,h=canvas.clientHeight;
@@ -105,7 +108,7 @@ function topology(canvas, motionButton) {
     line(sendPath,'#a8d99e',2.3);ctx.setLineDash([4,5]);line(returnPath,'#ae9ac7',1.7);ctx.setLineDash([]);
     packet(sendPath, elapsed/5200,'#d8ffad');packet(returnPath, elapsed/7200+0.24,'#d7b9f7');
     server();workstation();robot();
-    label(300,161,'协调服务','GO API','#bcaacb');label(115,260,'团队工作台','WORKSPACE','#a1cba7');label(480,260,'执行机器','RUNTIME','#d6bd87');
+    label(300,179,'协调服务','GO API','#bcaacb',s);label(115,260,'团队工作台','WORKSPACE','#a1cba7',s);label(480,260,'执行机器','RUNTIME','#d6bd87',s);
   }
   function tick(now){if(last)elapsed+=Math.min(now-last,80);last=now;draw();frame=requestAnimationFrame(tick);}
   function sync(){
